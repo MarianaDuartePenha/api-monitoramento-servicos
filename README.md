@@ -1,55 +1,40 @@
 # API de Monitoramento de Serviços
 
-Projeto 5/5 do portfólio de APIs REST em Python — nível **avançado**.
+API para cadastrar serviços/URLs e registrar checks de saúde. Além do CRUD, ela faz um check HTTP de verdade no endpoint cadastrado e guarda histórico (status, latência, erro).
 
-API REST para cadastro de serviços, registro de checagens de saúde (health checks), histórico e resumo de disponibilidade. Inclui autenticação JWT, camadas de serviço, testes e pipeline CI.
+Coloquei autenticação JWT para separar os serviços por usuário e também deixei um workflow de CI no GitHub Actions rodando os testes.
 
-## Stack
-- Python 3.12 + FastAPI
-- SQLAlchemy + SQLite (compatível com PostgreSQL)
-- JWT (python-jose) + hash de senha (passlib/bcrypt)
-- Pytest + HTTPX
-- Docker Compose + GitHub Actions (CI)
+## Principais recursos
+- registro e login de usuário (JWT)
+- cadastro de serviços para monitorar
+- execução de check (`POST /servicos/{id}/checar`)
+- histórico de checks
+- resumo com taxa de disponibilidade e latência média
 
-## Funcionalidades
-- Cadastro/login de usuários (JWT)
-- CRUD de serviços monitorados (nome, URL, intervalo)
-- Registro manual de check (status, latência, código HTTP)
-- Disparo de check real via HTTP (`POST /servicos/{id}/checar`)
-- Histórico de checks por serviço
-- Resumo: taxa de sucesso e latência média
-
-## Endpoints principais
-| Método | Rota | Auth | Descrição |
-|---|---|---|---|
-| POST | `/auth/register` | não | Cria usuário |
-| POST | `/auth/login` | não | Retorna JWT |
-| POST | `/servicos` | sim | Cadastra serviço |
-| GET | `/servicos` | sim | Lista serviços |
-| GET | `/servicos/{id}` | sim | Detalhe |
-| POST | `/servicos/{id}/checar` | sim | Executa check HTTP real |
-| GET | `/servicos/{id}/checks` | sim | Histórico |
-| GET | `/servicos/{id}/resumo` | sim | Disponibilidade/latência |
+## Rotas
+- `POST /auth/register`
+- `POST /auth/login`
+- `POST /servicos`
+- `GET /servicos`
+- `GET /servicos/{id}`
+- `POST /servicos/{id}/checar`
+- `GET /servicos/{id}/checks`
+- `GET /servicos/{id}/resumo`
 
 ## Como rodar
 ```bash
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
-Docs: http://localhost:8000/docs (use o botão Authorize com o token Bearer).
+
+A documentação fica em `http://localhost:8000/docs` (para rotas protegidas, use o token Bearer no Authorize).
 
 ## Testes
 ```bash
 pytest -q
 ```
 
-## Estrutura
-```text
-app/
-  main.py, database.py, security.py
-  models/ (usuario.py, servico.py, check.py)
-  schemas/ (...)
-  routers/ (auth.py, servicos.py)
-  services/ (monitor_service.py)
-.github/workflows/ci.yml
-```
+## Stack
+Python, FastAPI, SQLAlchemy, JWT (python-jose), passlib/bcrypt, HTTPX, Pytest, Docker Compose, GitHub Actions.
